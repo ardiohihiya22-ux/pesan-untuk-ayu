@@ -1,0 +1,374 @@
+/* ==========================================================================
+   1. RESET, BASE STYLES & ARCHITECTURE
+   ========================================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #030207;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    perspective: 1000px;
+}
+
+#particleCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Sistem Navigasi Halaman */
+.page {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+}
+
+.page.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* ==========================================================================
+   2. RED & PINK AURORA BACKGROUND
+   ========================================================================== */
+.bg-glow {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(80px);
+    opacity: 0.25;
+}
+
+.glow-1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #ff003c 0%, transparent 70%); /* Aurora Merah */
+    top: 20%;
+    left: 25%;
+    animation: auroraMove 10s infinite alternate ease-in-out;
+}
+
+.glow-2 {
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, #ff5e97 0%, transparent 70%); /* Aurora Pink */
+    bottom: 10%;
+    right: 20%;
+    animation: auroraMove 14s infinite alternate-reverse ease-in-out;
+}
+
+.floating-heart {
+    position: absolute;
+    color: rgba(255, 0, 60, 0.4);
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 0 5px rgba(255, 0, 60, 0.3));
+    animation: flyUp var(--d) linear infinite;
+}
+
+/* ==========================================================================
+   3. STYLE HALAMAN 1: ENVELOPE GATE
+   ========================================================================== */
+.envelope-wrapper {
+    cursor: pointer;
+    transform: scale(1);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.envelope-wrapper:hover {
+    transform: scale(1.05);
+}
+
+.envelope-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    padding: 50px 70px;
+    border-radius: 30px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+
+.heart-icon {
+    font-size: 3.8rem;
+    margin-bottom: 25px;
+    display: inline-block;
+    animation: envelopePulse 1.5s infinite ease-in-out;
+}
+
+.envelope-card h2 {
+    color: #ffffff;
+    font-size: 1.6rem;
+    margin-bottom: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.envelope-card p {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   4. STYLE HALAMAN 2: ROMANTIC LETTER & PHOTO FRAME
+   ========================================================================== */
+.letter-box {
+    width: 90%;
+    max-width: 550px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 35px 40px !important;
+    border-radius: 32px;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 18px !important;
+}
+
+.letter-photo {
+    width: 100%;
+    max-height: 220px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 60, 0.2);
+    margin-bottom: 5px;
+    transform: scale(0.95);
+    opacity: 0;
+    transition: all 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+}
+
+.letter-photo img {
+    width: 100%;
+    height: auto; /* Mengikuti tinggi alami foto */
+    max-height: 280px;
+    object-fit: cover; /* Tetap aman karena tingginya sudah auto */
+}
+
+.page.active .letter-photo {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.letter-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #ffffff;
+    font-size: 2.2rem;
+    text-shadow: 0 0 20px rgba(255, 0, 60, 0.4);
+}
+
+.letter-text {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    min-height: 140px;
+}
+
+.btn-next {
+    align-self: flex-end;
+    padding: 14px 32px;
+    background: linear-gradient(45deg, #ff003c, #ff5e97);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(255, 0, 60, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-next:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(255, 0, 60, 0.5);
+}
+
+/* ==========================================================================
+   5. STYLE HALAMAN 3: THE SURPRISE (RED & PINK VORTEX HEART)
+   ========================================================================== */
+.main-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+}
+
+.main-wrapper:hover {
+    transform: scale(1.01) rotateX(4deg) rotateY(4deg);
+}
+
+.heart-container {
+    position: relative;
+    width: 600px;
+    height: 600px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+}
+
+.center-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 3.2rem;
+    color: #ffffff;
+    font-weight: 600;
+    z-index: 10;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.center-text.animate {
+    animation: fadeInCenter 2s forwards, centerPulse 2.5s infinite ease-in-out 2s;
+}
+
+/* MODIFIKASI GRADASi 2 WARNA: MERAH & PINK ONLY */
+.text-piece {
+    position: absolute;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    
+    /* Gradasi Halus Khusus Merah Crimson dan Pink Cerah */
+    background: linear-gradient(45deg, #ff003c, #ff5e97, #ff003c, #ff5e97);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text; 
+    -webkit-text-fill-color: transparent;
+    
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0) rotate(-180deg);
+    
+    transition: 
+        opacity 0.5s ease, 
+        transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+    
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity, background-position;
+}
+
+.text-piece.show {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    animation: shineText 4s linear infinite, gentleFloat 6s ease-in-out infinite alternate;
+}
+
+.text-piece:nth-child(2n).show { animation-delay: 0s, -1.5s; }
+.text-piece:nth-child(3n).show { animation-delay: 0s, -3s; }
+
+.heart-container.pulse {
+    animation: heartBeat 2s infinite ease-in-out alternate;
+}
+
+/* BUTTON REPLAY GLASSMORPHISM */
+.btn-replay {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 38px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 100px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    transform: translateZ(30px);
+}
+
+.btn-replay:hover {
+    background: linear-gradient(45deg, rgba(255, 0, 60, 0.25), rgba(255, 94, 151, 0.25));
+    border-color: rgba(255, 0, 60, 0.5);
+    box-shadow: 0 0 35px rgba(255, 0, 60, 0.4);
+    transform: translateY(-4px) translateZ(30px);
+}
+
+.btn-replay:hover svg {
+    transform: scale(1.2);
+    color: #ff003c;
+    filter: drop-shadow(0 0 5px #ff003c);
+}
+
+/* ==========================================================================
+   6. ALL KEYFRAMES TIMELINE
+   ========================================================================== */
+@keyframes fadeInCenter {
+    0% { opacity: 0; transform: scale(0.85); filter: blur(10px); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes centerPulse {
+    0%, 100% { transform: scale(1); text-shadow: 0 0 20px #ff003c, 0 0 40px rgba(255, 94, 151, 0.6); }
+    50% { transform: scale(1.06); text-shadow: 0 0 40px #ff003c, 0 0 60px #ff5e97; }
+}
+
+@keyframes shineText {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+@keyframes gentleFloat {
+    0% { transform: translate(-50%, -50%) scale(1) translate3d(0, 0, 0); }
+    50% { transform: translate(-50%, -50%) scale(1.03) translate3d(2px, -4px, 10px); }
+    100% { transform: translate(-50%, -50%) scale(0.98) translate3d(-2px, 2px, -5px); }
+}
+
+@keyframes auroraMove {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, 30px) scale(1.15); }
+}
+
+@keyframes envelopePulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #ff003c); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 18px #ff003c); }
+}
+
+@keyframes heartBeat {
+    0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 0, 60, 0.5)); }
+    30% { transform: scale(1.06); filter: drop-shadow(0 0 35px rgba(255, 0, 60, 0.95)); }
+    60% { transform: scale(0.97); filter: drop-shadow(0 0 15px rgba(255, 0, 60, 0.5)); }
+    100% { transform: scale(1.02); filter: drop-shadow(0 0 25px rgba(255, 0, 60, 0.7)); }
+}
+
+@keyframes flyUp {
+    0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
